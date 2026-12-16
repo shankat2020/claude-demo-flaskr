@@ -8,6 +8,14 @@
 {% endblock %}
 
 {% block content %}
+  <form class="search" method="get" action="{{ url_for('blog.index') }}">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search posts">
+    <button type="submit">Search</button>
+    {% if q %}<a href="{{ url_for('blog.index') }}">Clear</a>{% endif %}
+  </form>
+  {% if not posts %}
+    <p>No posts found{% if q %} for &ldquo;{{ q }}&rdquo;{% endif %}.</p>
+  {% endif %}
   {% for post in posts %}
     <article class="post">
       <header>
@@ -34,8 +42,8 @@
     {% endif %}
   {% endfor %}
   <nav class="pager">
-    {% if page.has_prev %}<a href="{{ url_for('blog.index', page=page.number - 1) }}">Previous</a>{% endif %}
+    {% if page.has_prev %}<a href="{{ url_for('blog.index', page=page.number - 1, q=q or none) }}">Previous</a>{% endif %}
     <span>Page {{ page.number }} of {{ page.pages }}</span>
-    {% if page.has_next %}<a href="{{ url_for('blog.index', page=page.number + 1) }}">Next</a>{% endif %}
+    {% if page.has_next %}<a href="{{ url_for('blog.index', page=page.number + 1, q=q or none) }}">Next</a>{% endif %}
   </nav>
 {% endblock %}

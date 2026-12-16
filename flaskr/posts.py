@@ -7,18 +7,45 @@ POST_COLUMNS = (
 )
 
 
-def count_posts(db):
-    return db.execute("SELECT COUNT(*) FROM post").fetchone()[0]
+def _search_filter(q):
+    """SQL condition and parameters for a search term (empty term = no filter).
+
+    The term is matched anywhere in the title, body or author name, ignoring
+    case. LIKE wildcards typed by the user (% and _) are escaped so they are
+    treated as plain characters.
+    """
+    q = (q or "").strip()
+    if not q:
+        return "", ()
+    escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    pattern = f"%{escaped}%"
+    where = (
+        " WHERE (p.title LIKE ? ESCAPE '\\'"
+        " OR p.body LIKE ? ESCAPE '\\'"
+        " OR u.username LIKE ? ESCAPE '\\')"
+    )
+    return where, (pattern, pattern, pattern)
 
 
-def list_posts(db, limit, offset):
+def count_posts(db, q=None):
+    """How many posts match the search term (all posts if there is none)."""
+    where, params = _search_filter(q)
+    return db.execute(
+        "SELECT COUNT(*) FROM post p JOIN user u ON p.author_id = u.id" + where,
+        params,
+    ).fetchone()[0]
+
+
+def list_posts(db, limit, offset, q=None):
     """Posts for one page, newest first, with their comment and like counts."""
+    where, params = _search_filter(q)
     return db.execute(
         f"SELECT {POST_COLUMNS}"
         " FROM post p JOIN user u ON p.author_id = u.id"
-        " ORDER BY p.created DESC, p.id DESC"
+        + where
+        + " ORDER BY p.created DESC, p.id DESC"
         " LIMIT ? OFFSET ?",
-        (limit, offset),
+        params + (limit, offset),
     ).fetchall()
 
 
