@@ -82,7 +82,7 @@ flask --app flaskr seed-db
 ```
 flask --app flaskr run --debug
 ```
-Open http://127.0.0.1:5000 in your browser. Stop the server with Ctrl+C.
+Open http://127.0.0.1:5001 in your browser. Stop the server with Ctrl+C.
 
 **6. Run the tests**
 ```
