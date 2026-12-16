@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flaskr | Team Overview</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #edf2f7;
+      --muted: #a7b3c5;
+      --panel: #14243a;
+      --line: #2b405b;
+      --accent: #70e1c1;
+      --blue: #83b9ff;
+      --gold: #ffd27b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #091321;
+      color: var(--ink);
+      font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .deck {
+      width: min(1120px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 28px clamp(20px, 5vw, 64px) 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header, footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: .04em;
+    }
+
+    .brand { color: var(--accent); font-weight: 700; }
+    main { flex: 1; display: grid; align-items: center; padding: 24px 0; }
+    .slide { display: none; animation: enter .25s ease-out; }
+    .slide.active { display: block; }
+    @keyframes enter {
+      from { opacity: .4; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: .14em;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 760px; font-size: clamp(42px, 7vw, 76px); line-height: 1.02; margin: 16px 0; }
+    h2 { font-size: clamp(30px, 4vw, 46px); line-height: 1.1; margin: 8px 0 24px; }
+    h3 { font-size: 18px; margin-bottom: 8px; }
+    p { color: var(--muted); }
+    .lead { max-width: 720px; font-size: clamp(18px, 2vw, 23px); }
+
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card p:last-child { margin-bottom: 0; }
+    .tag {
+      display: inline-block;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--blue);
+      padding: 5px 10px;
+      margin: 5px 5px 0 0;
+      font-size: 13px;
+    }
+
+    .flow {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      margin: 28px 0;
+    }
+    .step {
+      flex: 1;
+      min-width: 0;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 12px;
+    }
+    .step strong { display: block; color: var(--accent); margin-bottom: 6px; }
+    .arrow { align-self: center; color: var(--gold); font-size: 22px; }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    code { color: var(--gold); }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: #07101c;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+      color: #d7e4f4;
+      font-size: 14px;
+      line-height: 1.6;
+      margin: 12px 0 0;
+    }
+    .big-number { color: var(--accent); font-size: clamp(56px, 9vw, 92px); font-weight: 750; line-height: 1; }
+    .note { border-left: 3px solid var(--gold); padding-left: 14px; }
+    .controls { display: flex; align-items: center; gap: 10px; }
+    button {
+      color: var(--ink);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover, button:focus-visible { border-color: var(--accent); outline: none; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    #counter { min-width: 56px; text-align: center; }
+
+    @media (max-width: 700px) {
+      .grid, .grid.three { grid-template-columns: 1fr; }
+      .flow { flex-direction: column; }
+      .arrow { transform: rotate(90deg); align-self: center; line-height: 1; }
+      .deck { min-height: 100svh; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <header>
+      <span class="brand">FLASKR / ENGINEERING OVERVIEW</span>
+      <span>Use arrow keys or the controls to navigate</span>
+    </header>
+
+    <main id="presentation" aria-live="polite">
+      <section class="slide active" id="slide-1" aria-labelledby="title-1">
+        <p class="eyebrow">A small Flask + SQLite blog</p>
+        <h1 id="title-1">Flaskr, from request to response</h1>
+        <p class="lead">A quick tour of what the app does, how its Python modules work together, how to run it, and what the tests tell us.</p>
+        <div class="grid three" style="margin-top: 36px">
+          <div class="card"><div class="eyebrow">Web</div><h3>Flask</h3><p>App factory, route handlers, sessions, and Jinja templates.</p></div>
+          <div class="card"><div class="eyebrow">Data</div><h3>SQLite</h3><p>Four related tables for users, posts, comments, and likes.</p></div>
+          <div class="card"><div class="eyebrow">Verified</div><h3>73 tests passed</h3><p>Run with the project's <code>.venv/bin/pytest</code>.</p></div>
+        </div>
+      </section>
+
+      <section class="slide" id="slide-2" aria-labelledby="title-2" hidden>
+        <p class="eyebrow">01 / Product</p>
+        <h2 id="title-2">What Flaskr does</h2>
+        <div class="grid">
+          <div class="card"><h3>Read</h3><p>Browse recent posts, search, paginate, and open a post with its comments.</p></div>
+          <div class="card"><h3>Write</h3><p>Authenticated users create posts; authors can update or delete their own.</p></div>
+          <div class="card"><h3>Engage</h3><p>Signed-in users can like/unlike posts and add comments.</p></div>
+          <div class="card"><h3>Protect</h3><p>Registration and login use password hashes; ownership checks guard edits and deletes.</p></div>
+        </div>
+        <p style="margin-top: 18px">The home page shows five posts per page; search matches title, body, or author.</p>
+      </section>
+
+      <section class="slide" id="slide-3" aria-labelledby="title-3" hidden>
+        <p class="eyebrow">02 / Architecture</p>
+        <h2 id="title-3">The files have focused jobs</h2>
+        <div class="grid">
+          <div class="card"><h3><code>flaskr/__init__.py</code></h3><p>Creates/configures the app and registers auth, blog, and database setup.</p></div>
+          <div class="card"><h3><code>flaskr/auth.py</code></h3><p>Register/login/logout, per-request user loading, and login protection.</p></div>
+          <div class="card"><h3><code>flaskr/blog.py</code></h3><p>URL routes and view logic for listing, detail, create, update, delete, likes, and comments.</p></div>
+          <div class="card"><h3><code>flaskr/posts.py</code> + <code>pagination.py</code></h3><p>Read-side SQL, post counts, and page/offset calculations.</p></div>
+          <div class="card"><h3><code>flaskr/db.py</code> + <code>schema.sql</code></h3><p>SQLite connection lifecycle, CLI commands, and the four-table schema.</p></div>
+          <div class="card"><h3><code>templates/</code> + <code>static/</code></h3><p>Jinja HTML for auth/blog pages and the site's CSS.</p></div>
+        </div>
+      </section>
+
+      <section class="slide" id="slide-4" aria-labelledby="title-4" hidden>
+        <p class="eyebrow">03 / Request path</p>
+        <h2 id="title-4">Example: loading the home page</h2>
+        <div class="flow" aria-label="Browser to Flask app factory to auth hook to blog route to database queries to template response">
+          <div class="step"><strong>1. Browser</strong><span><code>GET /?q=flask&page=2</code></span></div>
+          <span class="arrow" aria-hidden="true">&rarr;</span>
+          <div class="step"><strong>2. Factory</strong><span><code>__init__.py</code> registers blueprints</span></div>
+          <span class="arrow" aria-hidden="true">&rarr;</span>
+          <div class="step"><strong>3. Auth hook</strong><span><code>auth.py</code> loads <code>g.user</code></span></div>
+          <span class="arrow" aria-hidden="true">&rarr;</span>
+          <div class="step"><strong>4. View</strong><span><code>blog.index</code> reads query args</span></div>
+          <span class="arrow" aria-hidden="true">&rarr;</span>
+          <div class="step"><strong>5. Response</strong><span>SQL + pagination, then Jinja HTML</span></div>
+        </div>
+        <div class="card">
+          <p><code>blog.py</code> asks <code>posts.py</code> for the matching count and page of rows. <code>pagination.py</code> calculates page metadata; <code>db.py</code> supplies the request-scoped SQLite connection. The view renders <code>templates/blog/index.html</code>.</p>
+        </div>
+      </section>
+
+      <section class="slide" id="slide-5" aria-labelledby="title-5" hidden>
+        <p class="eyebrow">04 / A write request</p>
+        <h2 id="title-5">POST requests follow the same route, with a guarded write</h2>
+        <div class="flow" aria-label="Form submission to authentication check to route validation to SQLite commit to redirect">
+          <div class="step"><strong>Form</strong><span>Browser submits data</span></div>
+          <span class="arrow" aria-hidden="true">&rarr;</span>
+          <div class="step"><strong>Guard</strong><span><code>login_required</code> checks the session</span></div>
+          <span class="arrow" aria-hidden="true">&rarr;</span>
+          <div class="step"><strong>Validate</strong><span><code>blog.py</code> checks input and ownership</span></div>
+          <span class="arrow" aria-hidden="true">&rarr;</span>
+          <div class="step"><strong>Persist</strong><span>Parameterized SQL, then <code>commit()</code></span></div>
+          <span class="arrow" aria-hidden="true">&rarr;</span>
+          <div class="step"><strong>Redirect</strong><span>Browser loads the resulting page</span></div>
+        </div>
+        <div class="grid">
+          <div class="card"><h3>Connection lifecycle</h3><p><code>db.py</code> opens one SQLite connection per app/request context and closes it at teardown.</p></div>
+          <div class="card"><h3>Data model</h3><p><code>schema.sql</code> defines <code>user</code>, <code>post</code>, <code>comment</code>, and <code>post_like</code>.</p></div>
+        </div>
+      </section>
+
+      <section class="slide" id="slide-6" aria-labelledby="title-6" hidden>
+        <p class="eyebrow">05 / Confidence</p>
+        <h2 id="title-6">Tests are next to the app</h2>
+        <div class="grid">
+          <div class="card">
+            <div class="big-number">73</div>
+            <h3>passed</h3>
+            <p>Verified with <code>.venv/bin/pytest</code> (Python 3.12.7, pytest 9.2.0).</p>
+          </div>
+          <div class="card">
+            <h3><code>tests/</code></h3>
+            <p>Coverage includes auth, blog routes, database commands, app factory, pagination, post counts, engagement, and search.</p>
+            <p>Shared fixtures and test data live in <code>tests/conftest.py</code> and <code>tests/data.sql</code>.</p>
+          </div>
+        </div>
+        <p class="note" style="margin-top: 20px">Use the project's virtual environment. The global Anaconda <code>pytest</code> command did not resolve the local <code>flaskr</code> package; the virtualenv runner does.</p>
+      </section>
+
+      <section class="slide" id="slide-7" aria-labelledby="title-7" hidden>
+        <p class="eyebrow">06 / Run it locally</p>
+        <h2 id="title-7">Setup, start, test</h2>
+        <div class="grid">
+          <div>
+            <div class="card">
+              <h3>One-time setup</h3>
+              <pre>python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[test]"</pre>
+            </div>
+            <div class="card" style="margin-top: 14px">
+              <h3>Start the app</h3>
+              <pre>flask --app flaskr run --debug --port 5001</pre>
+              <p style="margin: 10px 0 0">Open <code>http://127.0.0.1:5001</code>. Stop with Ctrl+C.</p>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <h3>Prepare demo data (optional)</h3>
+              <pre>flask --app flaskr init-db
+flask --app flaskr seed-db</pre>
+              <p class="note" style="margin-top: 12px">Warning: <code>init-db</code> clears and recreates the database. Only run it when you intend to reset local data.</p>
+            </div>
+            <div class="card" style="margin-top: 14px">
+              <h3>Run tests</h3>
+              <pre>.venv/bin/pytest</pre>
+              <p style="margin: 10px 0 0">Latest verified result: <strong style="color: var(--accent)">73 passed</strong>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Flaskr team walkthrough</span>
+      <div class="controls">
+        <button id="previous" type="button" aria-label="Previous slide">&larr; Back</button>
+        <span id="counter" aria-label="Slide number">1 / 7</span>
+        <button id="next" type="button" aria-label="Next slide">Next &rarr;</button>
+      </div>
+    </footer>
+  </div>
+  <script>
+    (() => {
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const counter = document.getElementById("counter");
+      const previous = document.getElementById("previous");
+      const next = document.getElementById("next");
+      let current = 0;
+
+      function show(index) {
+        current = Math.max(0, Math.min(index, slides.length - 1));
+        slides.forEach((slide, position) => {
+          const active = position === current;
+          slide.hidden = !active;
+          slide.classList.toggle("active", active);
+        });
+        counter.textContent = `${current + 1} / ${slides.length}`;
+        previous.disabled = current === 0;
+        next.disabled = current === slides.length - 1;
+        history.replaceState(null, "", `#slide-${current + 1}`);
+      }
+
+      previous.addEventListener("click", () => show(current - 1));
+      next.addEventListener("click", () => show(current + 1));
+      document.addEventListener("keydown", event => {
+        if (event.key === "ArrowRight" || event.key === "PageDown") show(current + 1);
+        if (event.key === "ArrowLeft" || event.key === "PageUp") show(current - 1);
+        if (event.key === "Home") show(0);
+        if (event.key === "End") show(slides.length - 1);
+      });
+
+      const initialSlide = Number(location.hash.match(/^#slide-(\d+)$/)?.[1]) - 1;
+      show(Number.isFinite(initialSlide) && initialSlide >= 0 ? initialSlide : 0);
+    })();
+  </script>
+</body>
+</html>
